@@ -1188,6 +1188,40 @@ def ab(a: int, *, c: int):
     }
 
     #[test]
+    fn signature_help_rest_keyword_parameter_documentation_aliases() {
+        let test = cursor_test(
+            r#"
+        def documented_function(timeout: float, retries: int) -> None:
+            """Configure retries.
+
+            :kwarg timeout: Maximum wait in seconds.
+            :kwparam retries: Number of retry attempts.
+            """
+
+        documented_function(<CURSOR>
+        "#,
+        );
+
+        let result = test.signature_help().expect("Should have signature help");
+        assert_eq!(result.signatures.len(), 1);
+
+        let signature = &result.signatures[0];
+        assert_eq!(signature.parameters.len(), 2);
+
+        let timeout = &signature.parameters[0];
+        assert_eq!(
+            timeout.documentation,
+            Some("Maximum wait in seconds.".to_string())
+        );
+
+        let retries = &signature.parameters[1];
+        assert_eq!(
+            retries.documentation,
+            Some("Number of retry attempts.".to_string())
+        );
+    }
+
+    #[test]
     fn signature_help_after_closing_paren() {
         let test = cursor_test(
             r#"
